@@ -458,6 +458,60 @@
       padding: 10px 14px !important;
       border: 1.5px solid #cbd5e1 !important;
     }
+  
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px 20px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      animation: modalPop 0.18s ease-out;
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .modal-icon.ok { background: #dcfce7; color: #166534; }
+    .modal-icon.err { background: #fee2e2; color: #b91c1c; }
+    .modal-icon.loading { background: #e0f2fe; color: #0369a1; }
+    .modal-title { font-size: 1.12rem; font-weight: 700; margin: 0 0 6px; color: #0f172a; }
+    .modal-msg { font-size: 0.92rem; color: #475569; margin: 0 0 16px; line-height: 1.45; }
+    .modal-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+    }
+    .modal-btn:hover { background: var(--accent-dark); }
+
   </style>
 </head>
 <body>
@@ -1824,7 +1878,31 @@
     [el.jilid, el.hal]
       .forEach((x) => x.addEventListener("change", () => simpan()));
 
+
+    const modalKirim = $("modalKirim");
+    const modalIcon = $("modalIcon");
+    const modalTitle = $("modalTitle");
+    const modalMsg = $("modalMsg");
+    const modalCloseBtn = $("modalCloseBtn");
+    let sedangMengirim = false;
+
+    function tampilkanModal(tipe, judul, pesan, bisaTutup = true) {
+      modalIcon.className = `modal-icon ${tipe}`;
+      modalIcon.textContent = tipe === "ok" ? "✓" : (tipe === "err" ? "!" : "⏳");
+      modalTitle.textContent = judul;
+      modalMsg.textContent = pesan;
+      modalCloseBtn.classList.toggle("hidden", !bisaTutup);
+      modalKirim.classList.remove("hidden");
+    }
+
+    function tutupModal() {
+      modalKirim.classList.add("hidden");
+    }
+
+    modalCloseBtn.addEventListener("click", tutupModal);
+
     el.btnKirim.addEventListener("click", async () => {
+      if (sedangMengirim) return;
       const s = simpan(false);
       if (!validasiForm()) return;
 
@@ -1838,8 +1916,10 @@
 
       let infoKirim = "tersimpan";
       if (SUPABASE_URL && !SUPABASE_URL.includes("PASTE_SUPABASE") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("PASTE_SUPABASE")) {
+        sedangMengirim = true;
         el.btnKirim.disabled = true;
         setStatus("Mengirim ke rekap Ustadz/ah...", "");
+        tampilkanModal("loading", "Sedang Mengirim...", "Mohon tunggu sebentar, jangan tutup halaman atau menekan tombol kirim lagi.", false);
         try {
           const hasil = await kirimKeSupabase({
             nama: el.nama.value.trim(),
@@ -1858,17 +1938,24 @@
             saran: el.saran.value.trim()
           });
           if (!hasil.ok) {
-            setStatus(`Gagal mengirim ke Ustadz/ah (${hasil.reason}).`, "warn");
+            const msgGagal = `Gagal mengirim ke Ustadz/ah (${hasil.reason}). Silakan periksa koneksi internet lalu coba lagi.`;
+            setStatus(msgGagal, "warn");
+            tampilkanModal("err", "Pengiriman Gagal", msgGagal, true);
+            sedangMengirim = false;
             el.btnKirim.disabled = false;
             return;
           }
           infoKirim = "terkirim ke rekap Supabase";
         } catch (err) {
           console.error(err);
-          setStatus("Gagal mengirim ke Ustadz/ah.", "warn");
+          const msgGagal = "Gagal mengirim ke Ustadz/ah. Silakan periksa koneksi internet lalu coba lagi.";
+          setStatus(msgGagal, "warn");
+          tampilkanModal("err", "Pengiriman Gagal", msgGagal, true);
+          sedangMengirim = false;
           el.btnKirim.disabled = false;
           return;
         } finally {
+          sedangMengirim = false;
           el.btnKirim.disabled = false;
         }
       }
@@ -1881,7 +1968,9 @@
         el.kartuPembahasan.classList.add("hidden");
       }
       muat(ke + 1);
+      const msgSukses = `${j.label} berhasil dikirim ke Ustadz/ah. Tidak perlu mengirim ulang.`;
       setStatus(`${j.label} selesai (${infoKirim}).`, "ok");
+      tampilkanModal("ok", "Berhasil Terkirim!", msgSukses, true);
     });
 
     const savedLastNama = localStorage.getItem(`${STORAGE_PREFIX}_last_nama`) || "";
@@ -1891,5 +1980,15 @@
     }
     muat();
   </script>
+
+  <div class="modal-overlay hidden" id="modalKirim" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-icon loading" id="modalIcon">⏳</div>
+      <div class="modal-title" id="modalTitle">Mengirim...</div>
+      <div class="modal-msg" id="modalMsg">Mohon tunggu, jangan tutup halaman atau tekan tombol kirim lagi.</div>
+      <button type="button" class="modal-btn hidden" id="modalCloseBtn">Oke, Mengerti</button>
+    </div>
+  </div>
+
 </body>
 </html>
