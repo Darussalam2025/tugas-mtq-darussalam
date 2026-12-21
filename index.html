@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤲</text></svg>" />
   <title>Tugas & Kuis Liburan MTQ Darussalam Gemolong</title>
   <style>
     :root {
@@ -800,6 +801,23 @@
         <div class="sub-title">Evaluasi Posisi Ayat (Hijau = Tepat, Merah = Belum Tepat)</div>
         <div class="ayat-visual-grid" id="gridVisualAyat"></div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="modalKirim" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close-x hidden" id="modalCloseX" aria-label="Tutup">&times;</button>
+      <div class="modal-icon-ring loading" id="modalIcon">⏳</div>
+      <div class="modal-title loading" id="modalTitle">Sedang Mengirim...</div>
+      <div class="modal-msg" id="modalMsg">Mohon tunggu sebentar, jangan tutup halaman atau menekan tombol kirim lagi.</div>
+      <div class="modal-info-card hidden" id="modalInfoCard">
+        <div class="modal-info-icon">📅</div>
+        <div>
+          <div class="modal-info-title" id="modalInfoTitle">-</div>
+          <div class="modal-info-sub" id="modalInfoSub">✓ Data tersimpan di rekap</div>
+        </div>
+      </div>
+      <button type="button" class="modal-btn hidden" id="modalCloseBtn">Oke, Mengerti</button>
     </div>
   </div>
 
@@ -2003,8 +2021,8 @@
       modalKirim.classList.add("hidden");
     }
 
-    modalCloseBtn.addEventListener("click", tutupModal);
-    modalCloseX.addEventListener("click", tutupModal);
+    if (modalCloseBtn) modalCloseBtn.addEventListener("click", tutupModal);
+    if (modalCloseX) modalCloseX.addEventListener("click", tutupModal);
 
     el.btnKirim.addEventListener("click", async () => {
       if (sedangMengirim) return;
@@ -2085,23 +2103,6 @@
     }
     muat();
   </script>
-
-  <div class="modal-overlay hidden" id="modalKirim" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-box">
-      <button type="button" class="modal-close-x hidden" id="modalCloseX" aria-label="Tutup">&times;</button>
-      <div class="modal-icon-ring loading" id="modalIcon">⏳</div>
-      <div class="modal-title loading" id="modalTitle">Sedang Mengirim...</div>
-      <div class="modal-msg" id="modalMsg">Mohon tunggu sebentar, jangan tutup halaman atau menekan tombol kirim lagi.</div>
-      <div class="modal-info-card hidden" id="modalInfoCard">
-        <div class="modal-info-icon">📅</div>
-        <div>
-          <div class="modal-info-title" id="modalInfoTitle">-</div>
-          <div class="modal-info-sub" id="modalInfoSub">✓ Data tersimpan di rekap</div>
-        </div>
-      </div>
-      <button type="button" class="modal-btn hidden" id="modalCloseBtn">Oke, Mengerti</button>
-    </div>
-  </div>
 
 </body>
 </html>
