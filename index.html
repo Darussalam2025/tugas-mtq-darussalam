@@ -462,55 +462,146 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
       z-index: 200;
     }
     .modal-box {
-      background: #fff;
-      border-radius: 16px;
-      padding: 22px 20px;
-      max-width: 380px;
+      position: relative;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 36px 28px 30px;
+      max-width: 440px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
-      animation: modalPop 0.18s ease-out;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
     @keyframes modalPop {
-      from { transform: scale(0.92); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
+      from { transform: scale(0.92) translateY(8px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
     }
-    .modal-icon {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 12px;
+    .modal-close-x {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 1.45rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .modal-close-x:hover { background: #f1f5f9; color: #0f172a; }
+    .modal-icon-ring {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 20px;
       border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 700;
+      font-size: 2.6rem;
+      border: 8px solid #f0fdf4;
+      background: #dcfce7;
+      color: #0f766e;
     }
-    .modal-icon.ok { background: #dcfce7; color: #166534; }
-    .modal-icon.err { background: #fee2e2; color: #b91c1c; }
-    .modal-icon.loading { background: #e0f2fe; color: #0369a1; }
-    .modal-title { font-size: 1.12rem; font-weight: 700; margin: 0 0 6px; color: #0f172a; }
-    .modal-msg { font-size: 0.92rem; color: #475569; margin: 0 0 16px; line-height: 1.45; }
-    .modal-btn {
-      width: 100%;
-      padding: 11px 16px;
+    .modal-icon-ring.ok {
+      border-color: #ecfdf5;
+      background: #d1fae5;
+      color: #0f766e;
+    }
+    .modal-icon-ring.err {
+      border-color: #fef2f2;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .modal-icon-ring.loading {
+      border-color: #f0f9ff;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .modal-title {
+      font-size: 1.38rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: #115e59;
+      letter-spacing: -0.01em;
+    }
+    .modal-title.err { color: #991b1b; }
+    .modal-title.loading { color: #0c4a6e; }
+    .modal-msg {
+      font-size: 0.94rem;
+      color: #475569;
+      margin: 0 0 20px;
+      line-height: 1.5;
+    }
+    .modal-info-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 0 auto 22px;
+      max-width: 340px;
+    }
+    .modal-info-icon {
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .modal-info-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .modal-info-sub {
+      font-size: 0.8rem;
+      color: #0f766e;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .modal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 170px;
+      padding: 12px 26px;
+      border-radius: 999px;
       border: none;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      color: #fff;
+      color: #ffffff;
       background: var(--accent);
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.25);
+      transition: background 0.15s, transform 0.1s;
     }
     .modal-btn:hover { background: var(--accent-dark); }
+    .modal-btn:active { transform: scale(0.98); }
 
   </style>
 </head>
@@ -1883,15 +1974,28 @@
     const modalIcon = $("modalIcon");
     const modalTitle = $("modalTitle");
     const modalMsg = $("modalMsg");
+    const modalInfoCard = $("modalInfoCard");
+    const modalInfoTitle = $("modalInfoTitle");
+    const modalInfoSub = $("modalInfoSub");
     const modalCloseBtn = $("modalCloseBtn");
+    const modalCloseX = $("modalCloseX");
     let sedangMengirim = false;
 
-    function tampilkanModal(tipe, judul, pesan, bisaTutup = true) {
-      modalIcon.className = `modal-icon ${tipe}`;
-      modalIcon.textContent = tipe === "ok" ? "✓" : (tipe === "err" ? "!" : "⏳");
+    function tampilkanModal(tipe, judul, pesan, bisaTutup = true, infoTitle = "", infoSub = "") {
+      modalIcon.className = `modal-icon-ring ${tipe}`;
+      modalIcon.textContent = tipe === "ok" ? "🤲" : (tipe === "err" ? "!" : "⏳");
+      modalTitle.className = `modal-title ${tipe}`;
       modalTitle.textContent = judul;
       modalMsg.textContent = pesan;
+      if (infoTitle) {
+        modalInfoTitle.textContent = infoTitle;
+        modalInfoSub.textContent = infoSub || "✓ Data tersimpan di rekap";
+        modalInfoCard.classList.remove("hidden");
+      } else {
+        modalInfoCard.classList.add("hidden");
+      }
       modalCloseBtn.classList.toggle("hidden", !bisaTutup);
+      modalCloseX.classList.toggle("hidden", !bisaTutup);
       modalKirim.classList.remove("hidden");
     }
 
@@ -1900,6 +2004,7 @@
     }
 
     modalCloseBtn.addEventListener("click", tutupModal);
+    modalCloseX.addEventListener("click", tutupModal);
 
     el.btnKirim.addEventListener("click", async () => {
       if (sedangMengirim) return;
@@ -1968,9 +2073,9 @@
         el.kartuPembahasan.classList.add("hidden");
       }
       muat(ke + 1);
-      const msgSukses = `${j.label} berhasil dikirim ke Ustadz/ah. Tidak perlu mengirim ulang.`;
+      const msgSukses = "Laporan tugas dan kuis harian santri telah berhasil dikirim ke database Ustadz/ah MTQ Darussalam. Terima kasih atas kerja samanya!";
       setStatus(`${j.label} selesai (${infoKirim}).`, "ok");
-      tampilkanModal("ok", "Berhasil Terkirim!", msgSukses, true);
+      tampilkanModal("ok", "Alhamdulillah! Berhasil Terkirim", msgSukses, true, j.label, "✓ Data tersimpan di rekap");
     });
 
     const savedLastNama = localStorage.getItem(`${STORAGE_PREFIX}_last_nama`) || "";
@@ -1983,9 +2088,17 @@
 
   <div class="modal-overlay hidden" id="modalKirim" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box">
-      <div class="modal-icon loading" id="modalIcon">⏳</div>
-      <div class="modal-title" id="modalTitle">Mengirim...</div>
-      <div class="modal-msg" id="modalMsg">Mohon tunggu, jangan tutup halaman atau tekan tombol kirim lagi.</div>
+      <button type="button" class="modal-close-x hidden" id="modalCloseX" aria-label="Tutup">&times;</button>
+      <div class="modal-icon-ring loading" id="modalIcon">⏳</div>
+      <div class="modal-title loading" id="modalTitle">Sedang Mengirim...</div>
+      <div class="modal-msg" id="modalMsg">Mohon tunggu sebentar, jangan tutup halaman atau menekan tombol kirim lagi.</div>
+      <div class="modal-info-card hidden" id="modalInfoCard">
+        <div class="modal-info-icon">📅</div>
+        <div>
+          <div class="modal-info-title" id="modalInfoTitle">-</div>
+          <div class="modal-info-sub" id="modalInfoSub">✓ Data tersimpan di rekap</div>
+        </div>
+      </div>
       <button type="button" class="modal-btn hidden" id="modalCloseBtn">Oke, Mengerti</button>
     </div>
   </div>
